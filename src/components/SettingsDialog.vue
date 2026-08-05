@@ -167,28 +167,30 @@ async function save() {
           <p class="text-lg font-semibold text-white/50">Início automático</p>
         </div>
 
-        <div class="flex items-end gap-2">
-          <div class="w-32">
-            <p class="text-xs text-white/40 mb-1 px-1">Horário</p>
-            <Input v-model="newTime" placeholder="00:00" maska="##:##" compact />
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 py-1.5 pl-3 pr-1.5 rounded-md ring-1 ring-white/5 bg-white/5">
+            <input
+              v-model="newTime"
+              v-maska="'##:##'"
+              type="text"
+              placeholder="00:00"
+              class="w-11 bg-transparent text-sm text-center placeholder:text-white/30 focus:outline-none"
+            />
+            <button
+              type="button"
+              :class="[
+                'py-1.5 px-3 rounded-md flex items-center gap-1.5 text-sm font-bold transition-colors',
+                theme.grayscale
+                  ? 'text-white bg-white/10 hover:bg-white hover:text-from'
+                  : 'text-main bg-main/10 hover:bg-main hover:text-mainText',
+              ]"
+              @click="addHour"
+            >
+              <Plus class="size-4 min-w-4" />
+              <span>Adicionar</span>
+            </button>
           </div>
-          <button
-            type="button"
-            :class="[
-              'h-10 px-4 rounded-md flex items-center justify-center gap-2 text-sm font-bold ring-1 transition-colors shrink-0',
-              theme.grayscale
-                ? 'text-white bg-white/10 ring-white/20 hover:bg-white hover:text-from'
-                : 'text-main bg-main/10 ring-main/20 hover:bg-main hover:text-mainText',
-            ]"
-            @click="addHour"
-          >
-            <Plus class="size-4 min-w-4" />
-            <span>Adicionar horário</span>
-          </button>
-        </div>
 
-        <Empty v-if="sortedHours.length === 0" text="Nenhum horário automático configurado." />
-        <div v-else class="flex flex-wrap gap-2">
           <div
             v-for="hour in sortedHours"
             :key="hour"
@@ -198,6 +200,7 @@ async function save() {
             <ActionButton type="destroy" tooltip="Remover horário" @click="removeHour(hour)" />
           </div>
         </div>
+        <Empty v-if="sortedHours.length === 0" text="Nenhum horário automático configurado." />
       </div>
     </div>
   </Dialog>
