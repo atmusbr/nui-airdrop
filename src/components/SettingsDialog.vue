@@ -185,7 +185,7 @@ async function save() {
 
         <div
           v-if="sortedHours.length === 0"
-          class="flex items-center justify-center py-4 rounded-lg border border-dashed border-white/10 text-white/30 text-xs text-center"
+          class="flex items-center justify-center py-3 px-3 rounded-md border border-dashed border-white/10 text-white/30 text-xs text-center"
         >
           <span>Nenhum horário automático configurado.</span>
         </div>
