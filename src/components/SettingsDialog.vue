@@ -52,8 +52,12 @@ watch(
 
 function addHour() {
   const value = newTime.value;
-  if (!/^\d{2}:\d{2}$/.test(value)) {
-    notify({ type: "amarelo", title: "Atenção", text: "Informe um horário válido." });
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  const hour = match ? Number(match[1]) : NaN;
+  const minute = match ? Number(match[2]) : NaN;
+
+  if (!match || hour > 23 || minute > 59) {
+    notify({ type: "amarelo", title: "Atenção", text: "Informe um horário válido (00:00 a 23:59)." });
     return;
   }
 
