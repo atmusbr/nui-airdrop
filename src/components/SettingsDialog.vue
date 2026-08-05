@@ -166,11 +166,13 @@ async function save() {
         </div>
 
         <div class="flex items-end gap-2">
-          <div class="w-24">
-            <Input v-model="newHour" label="Hora" number step="1" :number-min="0" :number-max="23" />
+          <div class="w-20">
+            <p class="text-xs text-white/40 mb-1 px-1">Hora</p>
+            <Input v-model="newHour" number step="1" :number-min="0" :number-max="23" compact />
           </div>
-          <div class="w-24">
-            <Input v-model="newMinute" label="Minuto" number step="1" :number-min="0" :number-max="59" />
+          <div class="w-20">
+            <p class="text-xs text-white/40 mb-1 px-1">Minuto</p>
+            <Input v-model="newMinute" number step="1" :number-min="0" :number-max="59" compact />
           </div>
           <button
             type="button"
