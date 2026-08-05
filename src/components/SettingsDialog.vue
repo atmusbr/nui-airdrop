@@ -11,7 +11,6 @@ import { computed, reactive, ref, watch } from "vue";
 import Dialog from "@components/Dialog.vue";
 import Input from "@components/Input.vue";
 import ActionButton from "@components/ActionButton.vue";
-import Empty from "@components/Empty.vue";
 import SettingsIcon from "@icons/Settings.vue";
 import Plus from "@icons/Plus.vue";
 import fetchNui from "@utils/fetchNui";
@@ -184,7 +183,12 @@ async function save() {
           </div>
         </div>
 
-        <Empty v-if="sortedHours.length === 0" text="Nenhum horário automático configurado." />
+        <div
+          v-if="sortedHours.length === 0"
+          class="flex items-center justify-center py-4 rounded-lg border border-dashed border-white/10 text-white/30 text-xs text-center"
+        >
+          <span>Nenhum horário automático configurado.</span>
+        </div>
         <div v-else class="flex flex-wrap items-center gap-2">
           <div
             v-for="hour in sortedHours"
