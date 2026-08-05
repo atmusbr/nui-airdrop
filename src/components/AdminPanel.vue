@@ -65,6 +65,10 @@ onMounted(() => {
       default: "#5865f2",
     },
     mainText: { rgb: true, default: "#ffffff" },
+    // Catálogo completo de itens do vRP (Theme.items = ListItem no server) — usado pelo
+    // ItemSelect/Tooltip dos Loots (getItemDef/getItemImage em @stores/theme).
+    items: { variable: "items", default: {} },
+    currency: { variable: "currency", default: "R$" },
   });
 });
 </script>

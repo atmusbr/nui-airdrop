@@ -22,7 +22,8 @@ import Play from "@icons/Play.vue";
 import SettingsIcon from "@icons/Settings.vue";
 import fetchNui from "@utils/fetchNui";
 import { notify } from "@stores/notifications";
-import { theme } from "@stores/theme";
+import { theme, getItemImage, getItemName } from "@stores/theme";
+import { showTooltip, hideTooltip, updateTooltipPosition } from "@stores/tooltip";
 import { admin, upsertLocation, removeLocationLocal, pushDialog, popDialog } from "@stores/admin";
 
 const TABS = [
@@ -102,6 +103,13 @@ function saveLoot(loot) {
 }
 function removeLoot(index) {
   form.Loots.splice(index, 1);
+}
+
+function onImageError(e) {
+  e.target.style.display = "none";
+}
+function onLootImageEnter(e, loot) {
+  showTooltip(e, { key: loot.Item, Chance: loot.Chance, Min: loot.Min, Max: loot.Max });
 }
 
 async function save() {
@@ -367,14 +375,23 @@ watch(
               >
                 <span
                   :class="[
-                    'size-9 min-w-9 rounded-md flex items-center justify-center',
+                    'size-9 min-w-9 rounded-md flex items-center justify-center overflow-hidden cursor-pointer',
                     theme.grayscale ? 'bg-white/10 text-white' : 'bg-main/10 text-main',
                   ]"
+                  @mouseenter="(e) => onLootImageEnter(e, loot)"
+                  @mouseleave="hideTooltip()"
+                  @mousemove="(e) => updateTooltipPosition(e)"
                 >
-                  <Box class="size-4" />
+                  <img
+                    v-if="getItemImage(loot.Item)"
+                    :src="getItemImage(loot.Item)"
+                    class="size-full object-contain p-1"
+                    @error="onImageError"
+                  />
+                  <Box v-else class="size-4" />
                 </span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold truncate">{{ loot.Item }}</p>
+                  <p class="text-sm font-semibold truncate">{{ getItemName(loot.Item) }}</p>
                   <p class="text-xs text-white/40">{{ loot.Min }}-{{ loot.Max }} · {{ loot.Chance }}%</p>
                 </div>
                 <ActionButton type="edit" tooltip="Editar item" @click="openEditLoot(index)" />

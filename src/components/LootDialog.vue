@@ -3,14 +3,17 @@
  * Dialog de criar/editar um item de Loot dentro do form de Localidade. A lista
  * só é persistida no `SaveLocation` final — este dialog só edita o rascunho
  * local (array `Loots` do form pai), nunca chama fetchNui. Mirror de
- * crafting/RecipeDialog.vue, simplificado: sem sub-lista de insumos, `Item` é
- * texto livre (mistura itens do vRP com hashes de arma — sem catálogo).
+ * crafting/RecipeDialog.vue: `Item` usa o mesmo ItemSelect com catálogo do
+ * vRP (armas como WEAPON_PISTOL_MK2 já são itens normais em ListItem, cobertas
+ * pelo mesmo catálogo — sem necessidade de texto livre).
  */
 import { reactive, watch } from "vue";
 import Dialog from "@components/Dialog.vue";
 import Input from "@components/Input.vue";
+import ItemSelect from "@components/ItemSelect.vue";
 import Box from "@icons/Box.vue";
 import { notify } from "@stores/notifications";
+import { itemCatalog } from "@stores/theme";
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -30,13 +33,13 @@ watch(
 );
 
 function save() {
-  const item = draft.Item.trim();
+  const item = draft.Item;
   const chance = Number(draft.Chance);
   const min = Number(draft.Min);
   const max = Number(draft.Max);
 
   if (!item) {
-    notify({ type: "vermelho", title: "Atenção", text: "Informe o nome do item ou arma." });
+    notify({ type: "vermelho", title: "Atenção", text: "Selecione o item ou arma." });
     return;
   }
   if (Number.isNaN(chance) || chance < 0 || chance > 100) {
@@ -66,12 +69,12 @@ function save() {
     @confirm="save"
   >
     <div class="space-y-5 text-left">
-      <div class="space-y-2">
-        <Input v-model="draft.Item" label="Item ou arma" placeholder="ex.: meth, WEAPON_PISTOL_MK2" />
-        <small class="block text-white/40 text-xs px-1">
-          Nome interno do item do vRP ou hash de arma (ex.: WEAPON_PISTOL_MK2).
-        </small>
-      </div>
+      <ItemSelect
+        v-model="draft.Item"
+        :catalog="itemCatalog"
+        label="Item ou arma"
+        placeholder="Selecione o item..."
+      />
 
       <Input v-model="draft.Chance" label="Chance (0-100)" number step="1" :number-min="0" :number-max="100" />
 

@@ -25,6 +25,10 @@ export default {
         mainHover: "rgb(var(--mainHover))",
         from: "rgb(var(--from))",
         to: "rgb(var(--to))",
+        common: "rgb(var(--common))",
+        rare: "rgb(var(--rare))",
+        epic: "rgb(var(--epic))",
+        legendary: "rgb(var(--legendary))",
       },
       backgroundImage: {
         // Gradiente diagonal (estilo "cartão").
