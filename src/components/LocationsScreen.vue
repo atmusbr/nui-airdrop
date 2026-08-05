@@ -20,9 +20,10 @@ import Trash from "@icons/Trash.vue";
 import Box from "@icons/Box.vue";
 import Play from "@icons/Play.vue";
 import SettingsIcon from "@icons/Settings.vue";
+import Corner from "@icons/Corner.vue";
 import fetchNui from "@utils/fetchNui";
 import { notify } from "@stores/notifications";
-import { theme, getItemImage, getItemName } from "@stores/theme";
+import { theme, getItemImage, getItemName, getItemDef } from "@stores/theme";
 import { showTooltip, hideTooltip, updateTooltipPosition } from "@stores/tooltip";
 import { admin, upsertLocation, removeLocationLocal, pushDialog, popDialog } from "@stores/admin";
 
@@ -109,8 +110,41 @@ function onImageError(e) {
   e.target.style.display = "none";
 }
 function onLootImageEnter(e, loot) {
-  showTooltip(e, { key: loot.Item, Chance: loot.Chance, Min: loot.Min, Max: loot.Max });
+  showTooltip(e, { key: loot.Item, Amount: loot.Max });
 }
+
+/**
+ * Anel/ícone de raridade no hover da imagem — mesmo tratamento visual da
+ * lista de Receitas do crafting (ModesScreen.vue).
+ */
+const lootRingClass = (item) => {
+  switch (getItemDef(item)?.Rarity) {
+    case "common":
+      return "ring-common/25 bg-common/10";
+    case "rare":
+      return "ring-rare/25 bg-rare/10";
+    case "epic":
+      return "ring-epic/25 bg-epic/10";
+    case "legendary":
+      return "ring-legendary/25 bg-legendary/10";
+    default:
+      return "ring-white/10";
+  }
+};
+const lootIconClass = (item) => {
+  switch (getItemDef(item)?.Rarity) {
+    case "common":
+      return "text-common";
+    case "rare":
+      return "text-rare";
+    case "epic":
+      return "text-epic";
+    case "legendary":
+      return "text-legendary";
+    default:
+      return "text-transparent";
+  }
+};
 
 async function save() {
   if (!form.Name.trim()) {
@@ -375,8 +409,8 @@ watch(
               >
                 <span
                   :class="[
-                    'size-9 min-w-9 rounded-md flex items-center justify-center overflow-hidden cursor-pointer',
-                    theme.grayscale ? 'bg-white/10 text-white' : 'bg-main/10 text-main',
+                    'relative size-12 min-w-12 rounded-md ring-1 flex items-center justify-center overflow-hidden cursor-pointer transition',
+                    lootRingClass(loot.Item),
                   ]"
                   @mouseenter="(e) => onLootImageEnter(e, loot)"
                   @mouseleave="hideTooltip()"
@@ -388,7 +422,16 @@ watch(
                     class="size-full object-contain p-1"
                     @error="onImageError"
                   />
-                  <Box v-else class="size-4" />
+                  <Box
+                    v-else
+                    :class="theme.grayscale ? 'text-white size-5' : 'text-main size-5'"
+                  />
+                  <Corner
+                    :class="[
+                      'absolute bottom-0 right-0 z-0 size-3 opacity-60',
+                      lootIconClass(loot.Item),
+                    ]"
+                  />
                 </span>
                 <div class="min-w-0 flex-1">
                   <p class="text-sm font-semibold truncate">{{ getItemName(loot.Item) }}</p>
