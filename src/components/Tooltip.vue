@@ -87,7 +87,7 @@ onUnmounted(() => {
             v-if="tooltip.item.Data.Weight > 0"
             class="flex items-center justify-between gap-2"
           >
-            <span class="text-white/50">Peso (un.):</span>
+            <span class="text-white/50">Peso:</span>
             <span>
               {{
                 new Intl.NumberFormat("pt-BR", {
@@ -102,7 +102,7 @@ onUnmounted(() => {
             v-if="tooltip.item.Data.Economy > 0"
             class="flex items-center justify-between gap-2"
           >
-            <span class="text-white/50">Valor (un.):</span>
+            <span class="text-white/50">Economia:</span>
             <span
               >{{ theme.currency
               }}{{
