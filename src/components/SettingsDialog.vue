@@ -38,7 +38,7 @@ const form = reactive({
   AutoStartHours: [],
 });
 const saving = ref(false);
-const newTime = ref("00:00");
+const newTime = ref("");
 
 const sortedHours = computed(() => [...form.AutoStartHours].sort());
 
@@ -63,6 +63,7 @@ function addHour() {
   }
 
   form.AutoStartHours.push(value);
+  newTime.value = "";
 }
 function removeHour(value) {
   form.AutoStartHours = form.AutoStartHours.filter((hour) => hour !== value);
@@ -169,7 +170,7 @@ async function save() {
         <div class="flex items-end gap-2">
           <div class="w-32">
             <p class="text-xs text-white/40 mb-1 px-1">Horário</p>
-            <Input v-model="newTime" type="time" compact />
+            <Input v-model="newTime" placeholder="00:00" maska="##:##" compact />
           </div>
           <button
             type="button"

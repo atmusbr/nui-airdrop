@@ -25,6 +25,10 @@ const props = defineProps({
   numberMin: {},
   numberMax: {},
   compact: { type: Boolean, default: false },
+  // Mascaramento de texto (lib `maska`, ex.: "##:##" pra horário) — só faz
+  // sentido com number=false, já que number usa o clamp acima.
+  maska: {},
+  maskaTokens: {},
 });
 const emit = defineEmits(["update:modelValue"]);
 const inputRef = ref(null);
@@ -67,6 +71,7 @@ defineExpose({ focus: () => inputRef.value?.focus?.() });
     </label>
     <input
       ref="inputRef"
+      v-maska="!number ? maska : undefined"
       :type="number ? 'number' : type"
       :step="number ? step : undefined"
       :min="number ? numberMin : undefined"
@@ -79,6 +84,7 @@ defineExpose({ focus: () => inputRef.value?.focus?.() });
       :value="modelValue"
       :disabled="disabled"
       :maxlength="number ? undefined : max"
+      :data-maska-tokens="!number ? maskaTokens : undefined"
       @input="onInput"
     />
   </Container>
