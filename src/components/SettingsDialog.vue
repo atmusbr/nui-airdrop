@@ -38,8 +38,7 @@ const form = reactive({
   AutoStartHours: [],
 });
 const saving = ref(false);
-const newHour = ref(0);
-const newMinute = ref(0);
+const newTime = ref("00:00");
 
 const sortedHours = computed(() => [...form.AutoStartHours].sort());
 
@@ -52,9 +51,11 @@ watch(
 );
 
 function addHour() {
-  const hour = String(Math.min(23, Math.max(0, Number(newHour.value) || 0))).padStart(2, "0");
-  const minute = String(Math.min(59, Math.max(0, Number(newMinute.value) || 0))).padStart(2, "0");
-  const value = `${hour}:${minute}`;
+  const value = newTime.value;
+  if (!/^\d{2}:\d{2}$/.test(value)) {
+    notify({ type: "amarelo", title: "Atenção", text: "Informe um horário válido." });
+    return;
+  }
 
   if (form.AutoStartHours.includes(value)) {
     notify({ type: "amarelo", title: "Atenção", text: "Esse horário já está na lista." });
@@ -166,13 +167,9 @@ async function save() {
         </div>
 
         <div class="flex items-end gap-2">
-          <div class="w-20">
-            <p class="text-xs text-white/40 mb-1 px-1">Hora</p>
-            <Input v-model="newHour" number step="1" :number-min="0" :number-max="23" compact />
-          </div>
-          <div class="w-20">
-            <p class="text-xs text-white/40 mb-1 px-1">Minuto</p>
-            <Input v-model="newMinute" number step="1" :number-min="0" :number-max="59" compact />
+          <div class="w-32">
+            <p class="text-xs text-white/40 mb-1 px-1">Horário</p>
+            <Input v-model="newTime" type="time" compact />
           </div>
           <button
             type="button"
