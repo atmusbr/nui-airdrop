@@ -168,24 +168,18 @@ async function save() {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 py-1.5 pl-3 pr-1.5 rounded-md ring-1 ring-white/5 bg-white/5">
             <input
               v-model="newTime"
               v-maska="'##:##'"
               type="text"
               placeholder="00:00"
               :class="[
-                'w-16 py-1.5 text-sm text-center rounded-md ring-1 bg-white/5 placeholder:text-white/30 focus:outline-none transition-colors',
-                theme.grayscale ? 'ring-white/15 focus:ring-white' : 'ring-white/15 focus:ring-main',
+                'w-11 bg-transparent text-sm text-center placeholder:text-white/30 border-b focus:outline-none transition-colors',
+                theme.grayscale ? 'border-white/15 focus:border-white' : 'border-white/15 focus:border-main',
               ]"
             />
-            <ActionButton
-              type="primary"
-              size="md"
-              :icon="Plus"
-              tooltip="Adicionar horário"
-              @click="addHour"
-            />
+            <ActionButton type="primary" :icon="Plus" tooltip="Adicionar horário" @click="addHour" />
           </div>
 
           <div
