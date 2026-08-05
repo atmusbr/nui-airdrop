@@ -169,10 +169,7 @@ async function save() {
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-2">
           <p class="text-lg font-semibold text-white/50">Início automático</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 py-1.5 pl-3 pr-1.5 rounded-md ring-1 ring-white/5 bg-white/5">
+          <div class="flex items-center gap-2 py-1.5 pl-3 pr-1.5 rounded-md ring-1 ring-white/5 bg-white/5 shrink-0">
             <input
               v-model="newTime"
               v-maska="'##:##'"
@@ -185,7 +182,10 @@ async function save() {
             />
             <ActionButton type="primary" :icon="Plus" tooltip="Adicionar horário" @click="addHour" />
           </div>
+        </div>
 
+        <Empty v-if="sortedHours.length === 0" text="Nenhum horário automático configurado." />
+        <div v-else class="flex flex-wrap items-center gap-2">
           <div
             v-for="hour in sortedHours"
             :key="hour"
@@ -195,7 +195,6 @@ async function save() {
             <ActionButton type="destroy" tooltip="Remover horário" @click="removeHour(hour)" />
           </div>
         </div>
-        <Empty v-if="sortedHours.length === 0" text="Nenhum horário automático configurado." />
       </div>
     </div>
   </Dialog>
