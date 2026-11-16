@@ -167,13 +167,9 @@ async function save() {
   saving.value = true;
   try {
     const response = await fetchNui("SaveLocation", JSON.parse(JSON.stringify(form)));
-    if (!response?.Success) {
-      notify({ type: "vermelho", title: "Atenção", text: response?.Message || "Não foi possível salvar." });
-      return;
-    }
-    upsertLocation(response.Location);
-    setForm(response.Location);
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    if (!response) return;
+    upsertLocation(response);
+    setForm(response);
   } finally {
     saving.value = false;
   }
@@ -184,10 +180,7 @@ async function removeLocation() {
   deleting.value = true;
   try {
     const response = await fetchNui("DeleteLocation", { Id: form.Id });
-    if (!response?.Success) {
-      notify({ type: "vermelho", title: "Atenção", text: response?.Message || "Não foi possível excluir a localidade." });
-      return;
-    }
+    if (!response) return;
     removeLocationLocal(form.Id);
     showDelete.value = false;
     cancel();

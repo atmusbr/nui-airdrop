@@ -7,6 +7,18 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
+
+  const notifyResult = (success, message, result = success) => {
+    if (message) {
+      window.postMessage({
+        Action: "Notify",
+        Payload: { Title: success ? "Sucesso" : "Atenção", Message: message, Type: success ? "verde" : "amarelo" },
+      }, "*");
+    }
+
+    return result;
+  };
+
   const RESOURCE = "airdrop";
   const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
   const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
@@ -104,13 +116,13 @@ if (import.meta.env.DEV && isBrowser()) {
 
     SaveLocation: (body) => {
       const name = (body.Name || "").trim();
-      if (!name) return { Success: false, Message: "Informe um nome para a localidade." };
-      if (!body.Coords) return { Success: false, Message: "Capture a posição da localidade." };
+      if (!name) return notifyResult(false, "Informe um nome para a localidade.");
+      if (!body.Coords) return notifyResult(false, "Capture a posição da localidade.");
 
       const multiplierMin = Number(body.MultiplierMin) || 1;
       const multiplierMax = Number(body.MultiplierMax) || 1;
       if (multiplierMin < 1 || multiplierMax < multiplierMin)
-        return { Success: false, Message: "Multiplicador inválido — o máximo precisa ser maior ou igual ao mínimo." };
+        return notifyResult(false, "Multiplicador inválido — o máximo precisa ser maior ou igual ao mínimo.");
 
       for (const loot of body.Loots || []) {
         const item = (loot.Item || "").trim();
@@ -118,7 +130,7 @@ if (import.meta.env.DEV && isBrowser()) {
         const min = Number(loot.Min);
         const max = Number(loot.Max);
         if (!item || Number.isNaN(chance) || chance < 0 || chance > 100 || Number.isNaN(min) || Number.isNaN(max) || max < min)
-          return { Success: false, Message: "Preencha item, chance (0-100) e quantidade (min ≤ max) de todos os loots." };
+          return notifyResult(false, "Preencha item, chance (0-100) e quantidade (min ≤ max) de todos os loots.");
       }
 
       const current = body.Id ? locations.find((location) => location.Id === body.Id) : null;
@@ -136,18 +148,14 @@ if (import.meta.env.DEV && isBrowser()) {
       else locations.push(saved);
       locations.sort((a, b) => a.Id - b.Id);
 
-      return {
-        Success: true,
-        Message: current ? "Localidade atualizada." : "Localidade criada.",
-        Location: clone(saved),
-      };
+      return notifyResult(true, current ? "Localidade atualizada." : "Localidade criada.", clone(saved));
     },
 
     DeleteLocation: ({ Id }) => {
       if (activeIds.has(Id))
-        return { Success: false, Message: "Finalize o evento ativo antes de excluir a localidade." };
+        return notifyResult(false, "Finalize o evento ativo antes de excluir a localidade.");
       locations = locations.filter((location) => location.Id !== Id);
-      return { Success: true };
+      return true;
     },
 
     GoToLocation: ({ Id }) => {
@@ -176,13 +184,13 @@ if (import.meta.env.DEV && isBrowser()) {
       const seconds = Number(body.VehicleDeleteSeconds);
 
       if (!fallDuration || fallDuration < 1)
-        return { Success: false, Message: "Informe uma duração de queda válida." };
+        return notifyResult(false, "Informe uma duração de queda válida.");
       if (!dropHeight || dropHeight < 1)
-        return { Success: false, Message: "Informe uma altura de queda válida." };
+        return notifyResult(false, "Informe uma altura de queda válida.");
       if (!["off", "instant", "delay"].includes(body.VehicleDeleteMode))
-        return { Success: false, Message: "Selecione um modo válido de deleção de veículo." };
+        return notifyResult(false, "Selecione um modo válido de deleção de veículo.");
       if (body.VehicleDeleteMode === "delay" && (!seconds || seconds < 1))
-        return { Success: false, Message: "Informe um atraso em segundos válido." };
+        return notifyResult(false, "Informe um atraso em segundos válido.");
 
       const hours = [...new Set((body.AutoStartHours || []).filter((hour) => /^\d\d:\d\d$/.test(hour)))].sort();
 
@@ -194,26 +202,26 @@ if (import.meta.env.DEV && isBrowser()) {
         AutoStartHours: hours,
       });
 
-      return { Success: true, Message: "Configurações salvas.", Settings: clone(settings) };
+      return notifyResult(true, "Configurações salvas.", clone(settings));
     },
 
     StartLocation: ({ Id }) => {
       if (!locations.some((location) => location.Id === Id))
-        return { Success: false, Message: "Localidade não encontrada." };
-      if (activeIds.has(Id)) return { Success: false, Message: "Já existe um evento ativo nessa localidade." };
+        return notifyResult(false, "Localidade não encontrada.");
+      if (activeIds.has(Id)) return notifyResult(false, "Já existe um evento ativo nessa localidade.");
 
       activeIds.add(Id);
       activeCounts[Id] = 0;
       setTimeout(() => send("LiveActiveUpdated", Array.from(activeIds)), 20);
-      return { Success: true };
+      return true;
     },
 
     FinishLocation: ({ Id }) => {
-      if (!activeIds.has(Id)) return { Success: false, Message: "Nenhum evento ativo nessa localidade." };
+      if (!activeIds.has(Id)) return notifyResult(false, "Nenhum evento ativo nessa localidade.");
       activeIds.delete(Id);
       delete activeCounts[Id];
       setTimeout(() => send("LiveActiveUpdated", Array.from(activeIds)), 20);
-      return { Success: true };
+      return true;
     },
 
     Live: () => liveArray(),
